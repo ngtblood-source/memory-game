@@ -64,6 +64,25 @@
             box-shadow: 0 0 14px rgba(99, 102, 241, 0.5);
         }
 
+        .btn-sound {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #33384a;
+            background: #181b26;
+            color: #cbd5e1;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: manipulation;
+        }
+        .btn-sound:hover { border-color: #6366f1; }
+        .btn-sound.muted {
+            background: #2a1b1b;
+            border-color: #7f1d1d;
+            color: #fca5a5;
+        }
+
         .stats {
             display: flex;
             gap: 14px;
@@ -288,6 +307,11 @@
                 padding: 8px 12px;
                 border-radius: 8px;
             }
+            .btn-sound {
+                font-size: 12px;
+                padding: 8px 10px;
+                border-radius: 8px;
+            }
             .stats {
                 gap: 10px;
                 font-size: 13px;
@@ -333,6 +357,7 @@
         <button class="btn-level" data-level="2" onclick="setLevel(2, this)">Orta</button>
         <button class="btn-level" data-level="4" onclick="setLevel(4, this)">Zor</button>
         <button class="btn-level" data-level="8" onclick="setLevel(8, this)">Efsane</button>
+        <button class="btn-sound" id="btnSound" onclick="toggleSound()">🔊 Ses</button>
     </div>
 
     <div class="stats">
@@ -358,10 +383,12 @@
     </div>
 
     <script>
-        // --- WEB AUDIO API SES MOTORU ---
+        // --- SES MOTORU ---
         let audioCtx = null;
+        let isSoundOn = localStorage.getItem("matchSound") !== "off";
 
         function initAudio() {
+            if (!isSoundOn) return;
             if (!audioCtx) {
                 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
@@ -371,7 +398,7 @@
         }
 
         function playTone(freq, duration, type = "sine", volume = 0.15, delay = 0) {
-            if (!audioCtx) return;
+            if (!isSoundOn || !audioCtx) return;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = type;
@@ -388,29 +415,47 @@
             initAudio();
             playTone(520, 0.08, "triangle", 0.12);
         }
-
         function sfxMatch() {
             initAudio();
             playTone(660, 0.12, "sine", 0.15, 0);
             playTone(880, 0.18, "sine", 0.15, 0.1);
         }
-
         function sfxWrong() {
             initAudio();
             playTone(180, 0.22, "sawtooth", 0.12);
         }
-
         function sfxWin() {
             initAudio();
             playTone(523, 0.15, "sine", 0.15, 0);
             playTone(659, 0.15, "sine", 0.15, 0.15);
             playTone(784, 0.3, "sine", 0.18, 0.3);
         }
-
         function sfxLose() {
             initAudio();
             playTone(392, 0.2, "sawtooth", 0.13, 0);
             playTone(294, 0.35, "sawtooth", 0.13, 0.2);
+        }
+
+        // --- SES AÇ/KAPA ---
+        function updateSoundButton() {
+            const btn = document.getElementById("btnSound");
+            if (isSoundOn) {
+                btn.innerText = "🔊 Ses";
+                btn.classList.remove("muted");
+            } else {
+                btn.innerText = "🔇 Kapalı";
+                btn.classList.add("muted");
+            }
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            localStorage.setItem("matchSound", isSoundOn ? "on" : "off");
+            updateSoundButton();
+            if (isSoundOn) {
+                initAudio();
+                sfxFlip();
+            }
         }
 
         // --- OYUN DEĞİŞKENLERİ ---
@@ -757,7 +802,8 @@
             }
         });
 
+        updateSoundButton();
         startGame();
     </script>
 </body>
-</html>
+</html>    
